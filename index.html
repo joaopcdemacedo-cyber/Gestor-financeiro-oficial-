@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechControl Pro - Sistema de Gestão</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #020617; color: #f1f5f9; }
+        .glass { background: #0f172a; border: 1px solid rgba(255,255,255,0.05); border-radius: 1rem; }
+        .input-auth { background: #1e293b; border: 1px solid #334155; padding: 0.7rem; border-radius: 0.6rem; color: white; width: 100%; outline: none; }
+        .input-auth:focus { border-color: #3b82f6; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        @media print { .no-print { display: none !important; } #print-area { display: block !important; color: black; } }
+    </style>
+</head>
+<body class="p-2 md:p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4 no-print">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-600 p-2 rounded-lg"><i class="fas fa-microchip"></i></div>
+                <h1 class="text-xl font-extrabold tracking-tighter uppercase">TechControl <span class="text-blue-500">v4.5</span></h1>
+            </div>
+            
+            <nav class="flex gap-2 bg-slate-900 p-1 rounded-xl">
+                <button onclick="tab('aba-clientes')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold transition uppercase">Clientes</button>
+                <button onclick="tab('aba-os')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold transition uppercase">O.S. / Vendas</button>
+                <button onclick="tab('aba-financeiro')" class="px-4 py-2 rounded-lg hover:bg-slate-800 text-xs font-bold transition uppercase">Financeiro</button>
+            </nav>
+        </header>
+
+        <div class="glass p-4 mb-8 border border-blue-500/30 bg-blue-950/20 rounded-2xl shadow-xl no-print">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left">
+                    <h3 class="text-blue-400 font-bold flex items-center justify-center md:justify-start gap-2">
+                        <i class="fas fa-hand-holding-heart"></i> APOIE O DESENVOLVIMENTO
+                    </h3>
+                    <p class="text-slate-400 text-xs">Gostou do app? Ajude-nos a manter este projeto gratuito e com novas funções via Mercado Pago.</p>
+                </div>
+                <a href="https://mpago.la/1HoPSmC" target="_blank" class="bg-[#009EE3] hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg flex items-center gap-2 text-sm whitespace-nowrap">
+                    <i class="fas fa-external-link-alt"></i> APOIAR VIA MERCADO PAGO
+                </a>
+            </div>
+        </div>
+
+        <section id="aba-clientes" class="tab-content active no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass p-6 h-fit">
+                    <h2 class="text-lg font-bold mb-4 text-blue-400 uppercase tracking-wider">Novo Cliente</h2>
+                    <form id="form-cliente" class="space-y-4">
+                        <input type="text" id="c-nome" placeholder="Nome Completo" class="input-auth" required>
+                        <input type="text" id="c-cpf" placeholder="CPF / CNPJ" class="input-auth">
+                        <input type="text" id="c-tel" placeholder="WhatsApp (DDD + Número)" class="input-auth" required>
+                        <input type="text" id="c-end" placeholder="Endereço Completo" class="input-auth">
+                        <button type="submit" class="w-full bg-blue-600 p-3 rounded-lg font-bold hover:bg-blue-500">CADASTRAR CLIENTE</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 glass overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800 text-slate-400 uppercase text-[10px] font-bold">
+                            <tr>
+                                <th class="p-4">Dados do Cliente</th>
+                                <th class="p-4">Contato</th>
+                                <th class="p-4 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-clientes-corpo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="aba-os" class="tab-content no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass p-6">
+                    <h2 class="text-lg font-bold mb-4 text-emerald-400 uppercase tracking-wider">Lançar O.S. / Venda</h2>
+                    <form id="form-os" class="space-y-4">
+                        <select id="os-cliente-select" class="input-auth" required>
+                            <option value="">Selecione um Cliente...</option>
+                        </select>
+                        <input type="text" id="os-aparelho" placeholder="Aparelho (Ex: Samsung S23)" class="input-auth" required>
+                        <textarea id="os-problema" placeholder="Defeito ou Produto Vendido" class="input-auth h-20"></textarea>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="number" id="os-custo" placeholder="Custo Peça" class="input-auth" step="0.01">
+                            <input type="number" id="os-total" placeholder="Valor Cobrado" class="input-auth" step="0.01" required>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 p-3 rounded-lg font-bold hover:bg-emerald-500">GERAR E SALVAR</button>
+                    </form>
+                </div>
+                <div class="lg:col-span-2 glass overflow-hidden">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800 text-slate-400 uppercase text-[10px] font-bold">
+                            <tr>
+                                <th class="p-4">ID / Data</th>
+                                <th class="p-4">Cliente / Aparelho</th>
+                                <th class="p-4">Total</th>
+                                <th class="p-4 text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-os-corpo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="aba-financeiro" class="tab-content no-print">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="glass p-6 text-center border-b-4 border-emerald-500">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Entradas Totais</span>
+                    <div id="fin-entradas" class="text-2xl font-extrabold text-emerald-400">R$ 0,00</div>
+                </div>
+                <div class="glass p-6 text-center border-b-4 border-rose-500">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Custo em Peças</span>
+                    <div id="fin-custos" class="text-2xl font-extrabold text-rose-400">R$ 0,00</div>
+                </div>
+                <div class="glass p-6 text-center border-b-4 border-blue-500">
+                    <span class="text-slate-500 text-xs font-bold uppercase">Lucro Líquido</span>
+                    <div id="fin-lucro" class="text-2xl font-extrabold text-blue-400">R$ 0,00</div>
+                </div>
+            </div>
+            <div class="glass p-6">
+                <h3 class="text-lg font-bold mb-4 uppercase text-xs tracking-widest">Resumo do Caixa</h3>
+                <div id="comissao-tecnica" class="text-sm font-bold text-slate-400">
+                    Estimativa de Comissão (10% sobre o lucro): <span id="valor-comissao" class="text-white">R$ 0,00</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="print-area" class="hidden p-10 bg-white text-black">
+        <div style="border: 2px solid #000; padding: 20px;">
+            <h1 style="text-align:center; font-size: 26px; font-weight: bold; margin-bottom: 5px;">TECHCONTROL PRO</h1>
+            <p style="text-align:center; font-size: 12px; margin-bottom: 20px;">Comprovante de Serviço e Garantia</p>
+            <hr style="border: 1px solid #000;">
+            <div id="print-content" style="margin: 20px 0; font-size: 14px; line-height: 1.8;"></div>
+            <hr style="border: 1px solid #000;">
+            <div style="margin-top: 40px; text-align: center;">
+                <p style="font-size: 10px;">Assinatura do Cliente</p>
+                <br>_______________________________________________
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('tech_v45_db')) || { clientes: [], servicos: [] };
+
+        function salvar() {
+            localStorage.setItem('tech_v45_db', JSON.stringify(db));
+            renderClientes();
+            renderOS();
+            renderFinanceiro();
+        }
+
+        function tab(id) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        // CLIENTES
+        document.getElementById('form-cliente').onsubmit = (e) => {
+            e.preventDefault();
+            db.clientes.push({
+                id: Date.now(),
+                nome: document.getElementById('c-nome').value,
+                cpf: document.getElementById('c-cpf').value,
+                tel: document.getElementById('c-tel').value,
+                end: document.getElementById('c-end').value
+            });
+            salvar();
+            e.target.reset();
+        };
+
+        function renderClientes() {
+            const corpo = document.getElementById('lista-clientes-corpo');
+            const select = document.getElementById('os-cliente-select');
+            corpo.innerHTML = '';
+            select.innerHTML = '<option value="">Selecione um Cliente...</option>';
+
+            db.clientes.forEach((c, i) => {
+                corpo.innerHTML += `
+                    <tr class="border-b border-slate-800">
+                        <td class="p-4"><b>${c.nome}</b><br><span class="text-[10px] text-slate-500">${c.cpf || 'Sem CPF'}</span></td>
+                        <td class="p-4"><a href="https://wa.me/55${c.tel}" target="_blank" class="text-emerald-500 font-bold"><i class="fab fa-whatsapp mr-1"></i> ${c.tel}</a></td>
+                        <td class="p-4 text-center">
+                            <button onclick="deletarCliente(${i})" class="text-rose-500 p-2"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+                select.innerHTML += `<option value="${c.nome}">${c.nome}</option>`;
+            });
+        }
+
+        function deletarCliente(i) { if(confirm("Deseja excluir este cliente?")) { db.clientes.splice(i, 1); salvar(); } }
+
+        // O.S. / VENDAS
+        document.getElementById('form-os').onsubmit = (e) => {
+            e.preventDefault();
+            db.servicos.push({
+                id: Math.floor(1000 + Math.random() * 9000),
+                cliente: document.getElementById('os-cliente-select').value,
+                aparelho: document.getElementById('os-aparelho').value,
+                problema: document.getElementById('os-problema').value,
+                custo: parseFloat(document.getElementById('os-custo').value || 0),
+                total: parseFloat(document.getElementById('os-total').value),
+                data: new Date().toLocaleDateString('pt-br')
+            });
+            salvar();
+            e.target.reset();
+        };
+
+        function renderOS() {
+            const corpo = document.getElementById('lista-os-corpo');
+            corpo.innerHTML = '';
+            db.servicos.forEach((os, i) => {
+                corpo.innerHTML += `
+                    <tr class="border-b border-slate-800 hover:bg-white/5 transition-colors">
+                        <td class="p-4 text-[10px] font-mono text-slate-500">#${os.id}<br>${os.data}</td>
+                        <td class="p-4 font-bold text-slate-200">${os.cliente}<br><span class="text-xs font-normal text-blue-400">${os.aparelho}</span></td>
+                        <td class="p-4 text-emerald-400 font-extrabold">R$ ${os.total.toFixed(2)}</td>
+                        <td class="p-4 text-center">
+                            <button onclick="imprimirOS(${i})" class="text-blue-400 p-2"><i class="fas fa-print"></i></button>
+                            <button onclick="deletarOS(${i})" class="text-rose-500 p-2"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function deletarOS(i) { if(confirm("Deseja excluir esta venda/O.S.?")) { db.servicos.splice(i, 1); salvar(); } }
+
+        // FINANCEIRO
+        function renderFinanceiro() {
+            const entradas = db.servicos.reduce((a, b) => a + b.total, 0);
+            const custos = db.servicos.reduce((a, b) => a + b.custo, 0);
+            const lucro = entradas - custos;
+
+            document.getElementById('fin-entradas').innerText = `R$ ${entradas.toFixed(2)}`;
+            document.getElementById('fin-custos').innerText = `R$ ${custos.toFixed(2)}`;
+            document.getElementById('fin-lucro').innerText = `R$ ${lucro.toFixed(2)}`;
+            document.getElementById('valor-comissao').innerText = `R$ ${(lucro * 0.10).toFixed(2)}`;
+        }
+
+        // IMPRESSÃO
+        function imprimirOS(i) {
+            const os = db.servicos[i];
+            const cli = db.clientes.find(c => c.nome === os.cliente) || {};
+            document.getElementById('print-content').innerHTML = `
+                <p><strong>CÓDIGO O.S:</strong> #${os.id} | <strong>DATA:</strong> ${os.data}</p>
+                <p><strong>CLIENTE:</strong> ${os.cliente} | <strong>CPF:</strong> ${cli.cpf || 'N/I'}</p>
+                <p><strong>TELEFONE:</strong> ${cli.tel}</p>
+                <hr>
+                <p><strong>APARELHO:</strong> ${os.aparelho}</p>
+                <p><strong>SERVIÇO/PROBLEMA:</strong> ${os.problema}</p>
+                <br>
+                <p style="font-size: 20px; font-weight: bold;">TOTAL: R$ ${os.total.toFixed(2)}</p>
+                <p style="font-size: 10px; margin-top: 20px;">O prazo de garantia para este serviço é de 90 dias a partir da data de entrega, válida mediante apresentação deste recibo e selo de garantia intacto.</p>
+            `;
+            window.print();
+        }
+
+        salvar(); // Inicialização
+    </script>
+</body>
+</html>
